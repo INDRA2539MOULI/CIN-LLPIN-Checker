@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk CIN &amp; LLPIN Checker — FileSure</title>
+  <meta
+    name="description"
+    content="Free bulk CIN and LLPIN validator and decoder for Chartered Accountants, company secretaries, lawyers, and business owners. Supports legacy and Feb 2026 MCA ROC codes."
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="https://filesure.in" class="brand-logo" target="_blank" rel="noopener noreferrer" aria-label="FileSure Home">
+          <span class="brand-mark" aria-hidden="true">FS</span>
+          <span class="brand-name">FileSure</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <h1 class="page-title">Bulk CIN &amp; LLPIN Checker</h1>
+      </div>
+      <div class="header-meta">
+        <span class="meta-pill">MCA21 · Feb 2026 ROCs Supported</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Input Card -->
+    <section class="card input-section" aria-labelledby="input-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="input-heading" class="section-title">Paste CINs &amp; LLPINs</h2>
+          <p class="section-subtitle">
+            One identifier per line. Whitespace is trimmed, text is uppercased, blank lines are ignored, and duplicates are flagged automatically.
+          </p>
+        </div>
+        <div class="input-actions">
+          <button type="button" id="btn-sample" class="btn btn-secondary">
+            Load Sample Data
+          </button>
+          <button type="button" id="btn-clear" class="btn btn-ghost" disabled>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="textarea-wrap">
+        <textarea
+          id="bulk-input"
+          class="bulk-textarea"
+          rows="7"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="characters"
+          aria-label="Bulk CIN and LLPIN input"
+          placeholder="L17110MH1973PLC019786&#10;U62099DC2026PTC004812&#10;AAA-1234"
+        ></textarea>
+        <div class="textarea-footer">
+          <span id="input-stats" class="input-stats">0 lines</span>
+          <span class="format-hint">
+            CIN: <code>21 chars</code> · LLPIN: <code>AAA-1234</code>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary KPIs -->
+    <section class="kpi-grid" aria-label="Validation summary">
+      <div class="kpi-card">
+        <span class="kpi-label">Total</span>
+        <strong id="kpi-total" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-valid">
+        <span class="kpi-label">Valid</span>
+        <strong id="kpi-valid" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-invalid">
+        <span class="kpi-label">Invalid</span>
+        <strong id="kpi-invalid" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Companies</span>
+        <strong id="kpi-companies" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">LLPs</span>
+        <strong id="kpi-llps" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-duplicate">
+        <span class="kpi-label">Duplicates</span>
+        <strong id="kpi-duplicates" class="kpi-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Results Card -->
+    <section class="card results-section" aria-labelledby="results-heading">
+      <div class="results-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter results">
+          <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
+            All <span class="tab-count" data-count-for="all">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="valid" role="tab" aria-selected="false">
+            Valid <span class="tab-count" data-count-for="valid">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="invalid" role="tab" aria-selected="false">
+            Invalid <span class="tab-count" data-count-for="invalid">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="company" role="tab" aria-selected="false">
+            Company <span class="tab-count" data-count-for="company">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="llp" role="tab" aria-selected="false">
+            LLP <span class="tab-count" data-count-for="llp">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search code, ROC, year, error..."
+              aria-label="Search validation results"
+            />
+          </div>
+
+          <button type="button" id="btn-copy-valid" class="btn btn-secondary btn-sm" disabled>
+            Copy Valid
+          </button>
+          <button type="button" id="btn-export-csv" class="btn btn-primary btn-sm" disabled>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <h2 id="results-heading" class="sr-only">Validation Results</h2>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
+        </div>
+        <h3>Ready to validate CINs &amp; LLPINs</h3>
+        <p>
+          Paste up to 2,000+ MCA identifiers above to verify structure, decode State/ROC jurisdictions, check incorporation years, and spot duplicates.
+        </p>
+        <button type="button" id="btn-empty-sample" class="btn btn-primary btn-sm">
+          Load Sample Data
+        </button>
+      </div>
+
+      <!-- No Search Matches State -->
+      <div id="no-matches-state" class="empty-state hidden">
+        <h3>No matching records</h3>
+        <p>Try clearing your search query or switching to the All filter tab.</p>
+      </div>
+
+      <!-- Desktop Table / Mobile Cards -->
+      <div id="table-container" class="table-container hidden">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th class="col-row">
+                <button type="button" class="sort-btn" data-sort="row">
+                  # <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-code">
+                <button type="button" class="sort-btn" data-sort="code">
+                  Identifier <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-entity">
+                <button type="button" class="sort-btn" data-sort="entityType">
+                  Entity <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-status">
+                <button type="button" class="sort-btn" data-sort="isValid">
+                  Status <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-roc">
+                <button type="button" class="sort-btn" data-sort="roc">
+                  State / ROC <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-year">
+                <button type="button" class="sort-btn" data-sort="year">
+                  Year <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th class="col-details">Decoded Details / Errors</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination / Progressive Render Bar -->
+      <div id="load-more-bar" class="load-more-bar hidden">
+        <span id="showing-count" class="showing-count"></span>
+        <div class="load-more-actions">
+          <button type="button" id="btn-show-more" class="btn btn-secondary btn-sm">Show 250 more</button>
+          <button type="button" id="btn-show-all" class="btn btn-ghost btn-sm">Show all</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Built for <a href="https://filesure.in" target="_blank" rel="noopener noreferrer">filesure.in</a> · Client-side validation (no data leaves your browser)</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
